@@ -567,7 +567,9 @@ function applyTheme(t) {
   localStorage.setItem(LS.theme, t);
 }
 $('#themeBtn').addEventListener('click', () => {
-  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  $('#themeBtn').textContent = next === 'dark' ? '☀' : '◐';
 });
 
 /* 同步按钮 */
@@ -674,7 +676,8 @@ async function boot() {
       writeCache();
       renderAll();
       showTab(localStorage.getItem(LS.tab) || 'sd');
-      setSync('ok', '已同步远端 · <b>' + (S.ts || '—') + '</b>');
+      setSync('ok', '已同步远端 · <b>' + (S.ts || '—') + '</b>' +
+        (token() ? '' : '　｜　只读模式：没有 token，改动只留在本机'));
     } else if (r.state && dirty) {
       setSync('dirty', '本机有改动，正在推送…', true);
       push();
@@ -685,8 +688,6 @@ async function boot() {
   } catch (e) {
     setSync('err', '读不到远端：' + e.message + '（下面显示的是本机缓存）');
   }
-
-  if (dirty === false && !S.ts) setSync(token() ? 'idle' : 'err', token() ? '待第一次同步' : '只读模式：没有 token，改动只存本机');
 }
 
 /* 离开页面前，若有未推送改动提醒一次 */
