@@ -690,9 +690,10 @@ async function boot() {
     return;
   }
 
-  /* 90 秒内刚同步过就不再打 API：未登录每小时只有 60 次读额度 */
+  /* 90 秒内刚同步过就不再打 API：未登录每小时只有 60 次读额度。
+     有 token 时额度是 5000 次/小时，每次都读新的，免得看到旧数。 */
   const lastPull = Number(localStorage.getItem(LS.pulledAt) || 0);
-  if (cache && lastPull && Date.now() - lastPull < 90000) {
+  if (!token() && cache && lastPull && Date.now() - lastPull < 90000) {
     setSync('ok', '本机缓存 · <b>' + (S.ts || '还没有勾选') + '</b>' +
       (token() ? '' : '　｜　只读：没有 token'));
     return;
