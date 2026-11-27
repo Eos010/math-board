@@ -1,0 +1,107 @@
+/* 设计令牌 —— 取自个人站 personal-gallery/src/styles/tokens.css，同一套配色与玻璃参数，
+   保证两个站看起来是同一个人的东西。想改风格只动本文件。 */
+
+:root {
+  color-scheme: light;
+
+  /* 画布 / 玻璃 */
+  --canvas: #e9ecf7;
+  --canvas-2: #f4f6fd;
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bg-strong: rgba(255, 255, 255, 0.82);
+  --glass-bg-quiet: rgba(255, 255, 255, 0.42);
+  --glass-line: rgba(255, 255, 255, 0.72);
+  --glass-edge: rgba(255, 255, 255, 0.95);
+  --glass-blur: 22px;
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+
+  /* 文本 */
+  --text: #12172a;
+  --text-soft: #333c56;
+  --muted: #3d4660;
+  --faint: #545d78;
+
+  /* 线 */
+  --line: rgba(18, 23, 42, 0.09);
+  --line-strong: rgba(18, 23, 42, 0.16);
+
+  /* 强调 */
+  --accent: #3141c9;
+  --accent-2: #0a7d74;
+  --accent-soft: rgba(49, 65, 201, 0.1);
+  --accent-line: rgba(49, 65, 201, 0.32);
+  --warm: #a8620f;
+  --warm-soft: rgba(168, 98, 15, 0.12);
+  --danger: #c0352f;
+  --grad: linear-gradient(115deg, var(--accent) 0%, var(--accent-2) 100%);
+
+  /* 阴影 */
+  --shadow-1: 0 1px 2px rgba(16, 24, 48, 0.05), 0 10px 26px -14px rgba(16, 24, 48, 0.28);
+  --shadow-2: 0 2px 4px rgba(16, 24, 48, 0.05), 0 28px 64px -26px rgba(16, 24, 48, 0.42);
+
+  /* 圆角 */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r: 18px;
+  --r-lg: 26px;
+  --r-pill: 999px;
+
+  /* 节奏 */
+  --shell: 1080px;
+  --gutter: 28px;
+  --tabbar-h: 0px;
+
+  /* 动效 */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 160ms;
+  --t: 300ms;
+
+  /* 字体 */
+  --font-sans: "Inter", "Segoe UI", -apple-system, "PingFang SC", "HarmonyOS Sans SC",
+    "Microsoft YaHei", sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, "SFMono-Regular", monospace;
+
+  /* 壁纸光斑 */
+  --blob-1: rgba(96, 118, 255, 0.55);
+  --blob-2: rgba(15, 181, 165, 0.44);
+  --blob-3: rgba(196, 116, 255, 0.42);
+  --blob-4: rgba(255, 156, 112, 0.34);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #070a14;
+  --canvas-2: #0c1120;
+  --glass-bg: rgba(22, 28, 46, 0.58);
+  --glass-bg-strong: rgba(24, 31, 51, 0.82);
+  --glass-bg-quiet: rgba(22, 28, 46, 0.38);
+  --glass-line: rgba(255, 255, 255, 0.1);
+  --glass-edge: rgba(255, 255, 255, 0.22);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  --text: #eef1fb;
+  --text-soft: #ccd3ea;
+  --muted: #a7b1cc;
+  --faint: #8d97b6;
+
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.18);
+
+  --accent: #96a4ff;
+  --accent-2: #35d6c2;
+  --accent-soft: rgba(150, 164, 255, 0.16);
+  --accent-line: rgba(150, 164, 255, 0.4);
+  --warm: #f2ae5e;
+  --warm-soft: rgba(242, 174, 94, 0.16);
+  --danger: #f07d78;
+  --grad: linear-gradient(115deg, var(--accent) 0%, var(--accent-2) 100%);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 30px -16px rgba(0, 0, 0, 0.8);
+  --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.45), 0 32px 72px -28px rgba(0, 0, 0, 0.9);
+
+  --blob-1: rgba(72, 92, 220, 0.5);
+  --blob-2: rgba(10, 140, 128, 0.4);
+  --blob-3: rgba(140, 74, 210, 0.4);
+  --blob-4: rgba(190, 96, 60, 0.28);
+}
