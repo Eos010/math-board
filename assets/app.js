@@ -15,7 +15,9 @@ const LS = {
   token: 'mb.token',
   state: 'mb.state',
   theme: 'mb.theme',
-  tab: 'mb.tab'
+  tab: 'mb.tab',
+  pulledAt: 'mb.pulledAt',
+  dirty: 'mb.dirty'
 };
 
 /* ---------------- 文案 ---------------- */
@@ -112,9 +114,15 @@ async function pull() {
   const url = `${API}?ref=${REPO.branch}&t=${Date.now()}`;
   const res = await fetch(url, { headers: authHeaders(), cache: 'no-store' });
   if (res.status === 404) return { sha: null, state: null };
+  if (res.status === 403) {
+    throw new Error(token()
+      ? 'token 被拒（HTTP 403）：可能没给这个仓的 Contents 读权限'
+      : '未登录读额度用尽（GitHub 每小时 60 次）——过几分钟刷新，或在「设置」里粘 token（5000 次/小时）');
+  }
   if (!res.ok) throw new Error('读取失败 HTTP ' + res.status);
   const j = await res.json();
   sha = j.sha;
+  localStorage.setItem(LS.pulledAt, String(Date.now()));
   return { sha: j.sha, state: normalize(JSON.parse(b64ToStr(j.content))) };
 }
 
@@ -156,6 +164,7 @@ async function push() {
     const j = await res.json();
     sha = j.content.sha;
     dirty = false;
+    localStorage.removeItem(LS.dirty);
     writeCache();
     setSync('ok', '已保存到远端 · <b>' + S.ts + '</b>');
   } catch (e) {
@@ -174,6 +183,7 @@ function stamp() {
 
 function scheduleSave(delay) {
   dirty = true;
+  localStorage.setItem(LS.dirty, '1');
   writeCache();
   setSync('dirty', '有改动待保存…', true);
   clearTimeout(saveTimer);
@@ -663,11 +673,30 @@ async function boot() {
   applyTheme(savedTheme);
   $('#themeBtn').textContent = savedTheme === 'dark' ? '☀' : '◐';
 
+  /* 先把上次没推上去的改动认回来 */
+  dirty = localStorage.getItem(LS.dirty) === '1';
+
   /* 先用本机缓存把页面画出来，再去远端要最新的 */
-  S = normalize(readCache());
+  const cache = readCache();
+  S = normalize(cache);
   renderAll();
   const hash = (location.hash || '').replace('#', '');
   showTab(hash || localStorage.getItem(LS.tab) || 'sd');
+
+  /* 有未推送改动：直接推，不覆盖 */
+  if (dirty) {
+    setSync('dirty', '本机有改动，正在推送…', true);
+    push();
+    return;
+  }
+
+  /* 90 秒内刚同步过就不再打 API：未登录每小时只有 60 次读额度 */
+  const lastPull = Number(localStorage.getItem(LS.pulledAt) || 0);
+  if (cache && lastPull && Date.now() - lastPull < 90000) {
+    setSync('ok', '本机缓存 · <b>' + (S.ts || '还没有勾选') + '</b>' +
+      (token() ? '' : '　｜　只读：没有 token'));
+    return;
+  }
 
   try {
     const r = await pull();
@@ -676,17 +705,14 @@ async function boot() {
       writeCache();
       renderAll();
       showTab(localStorage.getItem(LS.tab) || 'sd');
-      setSync('ok', '已同步远端 · <b>' + (S.ts || '—') + '</b>' +
-        (token() ? '' : '　｜　只读模式：没有 token，改动只留在本机'));
-    } else if (r.state && dirty) {
-      setSync('dirty', '本机有改动，正在推送…', true);
-      push();
+      setSync('ok', '已同步远端 · <b>' + (S.ts || '还没有任何勾选') + '</b>' +
+        (token() ? '' : '　｜　只读：没有 token'));
     } else {
       setSync(token() ? 'dirty' : 'err',
         token() ? '远端还没有 state.json，第一次改动会自动创建' : '只读模式：没有 token，改动只存本机（去「设置」粘一次）');
     }
   } catch (e) {
-    setSync('err', '读不到远端：' + e.message + '（下面显示的是本机缓存）');
+    setSync('err', '读不到远端：' + e.message + (cache ? '（下面显示的是本机缓存）' : ''));
   }
 }
 
