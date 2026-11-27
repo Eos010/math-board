@@ -126,6 +126,16 @@ async function pull() {
   return { sha: j.sha, state: normalize(JSON.parse(b64ToStr(j.content))) };
 }
 
+/* 兜底快照：站点目录里的 state.snapshot.json，每次发布时由远端 state.json 复制而来。
+   远端读不到（额度用尽／离线）时用它，至少不是空表格。 */
+async function pullSnapshot() {
+  try {
+    const res = await fetch('state.snapshot.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return null;
+    return normalize(await res.json());
+  } catch (e) { return null; }
+}
+
 /* ---------------- 远端写 ---------------- */
 async function push() {
   if (inflight) return;
@@ -713,7 +723,16 @@ async function boot() {
         token() ? '远端还没有 state.json，第一次改动会自动创建' : '只读模式：没有 token，改动只存本机（去「设置」粘一次）');
     }
   } catch (e) {
-    setSync('err', '读不到远端：' + e.message + (cache ? '（下面显示的是本机缓存）' : ''));
+    const snap = await pullSnapshot();
+    if (snap) {
+      S = snap;
+      writeCache();
+      renderAll();
+      showTab(localStorage.getItem(LS.tab) || 'sd');
+      setSync('err', '读不到远端：' + e.message + '　｜　下面是 <b>' + (S.ts || '—') + '</b> 的已发布快照');
+    } else {
+      setSync('err', '读不到远端：' + e.message + (cache ? '（下面显示的是本机缓存）' : '（下面是默认值，不是你的进度）'));
+    }
   }
 }
 
